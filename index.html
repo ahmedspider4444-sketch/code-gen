@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مولد أكواد التفعيل</title>
+    <title>مولد أكواد التفعيل - فريد في كل مرة</title>
     <style>
         body { font-family: sans-serif; padding: 20px; background: #f8fafc; direction: rtl; }
         .container { max-width: 400px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
@@ -15,13 +15,13 @@
 <body>
     <div class="container">
         <h2>🎫 مولد أكواد التفعيل</h2>
-        <label>اسم العميل (أو بريده)</label>
-        <input type="text" id="username" placeholder="مثلاً: ahmed@example.com">
+        <label>اسم العميل (اختياري - لا يدخل في الكود)</label>
+        <input type="text" id="username" placeholder="للتذكير فقط">
         <label>عدد الأيام</label>
         <input type="number" id="days" value="7" min="1">
         <label>المفتاح السري الرئيسي</label>
         <input type="password" id="masterKey" placeholder="المفتاح السري">
-        <button onclick="generateCode()">توليد الكود</button>
+        <button onclick="generateCode()">توليد كود جديد</button>
         <div class="result" id="output">الكود سيظهر هنا...</div>
     </div>
 
@@ -30,21 +30,33 @@
             const user = document.getElementById('username').value.trim();
             const days = parseInt(document.getElementById('days').value);
             const masterKey = document.getElementById('masterKey').value.trim();
-            if (!user || !masterKey || isNaN(days) || days <= 0) { alert("املأ جميع الحقول"); return; }
+            if (!masterKey || isNaN(days) || days <= 0) { alert("أدخل المفتاح السري وعدد الأيام"); return; }
 
-            const combined = user + "|" + days + "|" + masterKey;
+            // توليد Salt عشوائي 4 حروف
+            const saltChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            let salt = "";
+            for (let i = 0; i < 4; i++) {
+                salt += saltChars[Math.floor(Math.random() * saltChars.length)];
+            }
+
+            // تجميع المدخلات مع salt
+            const combined = days + "|" + masterKey + "|" + salt;
             let hash = 0;
             for (let i = 0; i < combined.length; i++) {
                 hash = ((hash << 5) - hash) + combined.charCodeAt(i);
                 hash |= 0;
             }
+
+            // تشفير المدة (4 حروف) + salt (4 حروف) + hash (16 حرف) = 24 حرف
+            const daysEncoded = days.toString(36).toUpperCase().padStart(4, '0');
             const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            const daysEncoded = days.toString(36).toUpperCase();
-            let code = daysEncoded.padStart(4, '0');
+            let hashPart = "";
             for (let i = 0; i < 16; i++) {
-                code += chars[Math.abs((hash * (i + 1)) % chars.length)];
+                hashPart += chars[Math.abs((hash * (i + 1)) % chars.length)];
             }
-            document.getElementById('output').innerText = code;
+
+            const finalCode = daysEncoded + salt + hashPart;
+            document.getElementById('output').innerText = finalCode;
         }
     </script>
 </body>
